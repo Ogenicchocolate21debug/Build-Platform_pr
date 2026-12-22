@@ -1,0 +1,33 @@
+name: Public runtime component smoke
+on:
+  push:
+    branches: [rt-component-smoke]
+    paths:
+      - 'runtime/**'
+      - '.github/workflows/runtime-component-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Component regression
+        run: |
+          node --version
+          git rev-parse HEAD
+          node --test runtime/receipt.test.mjs
+      - name: Codex binary smoke (no authentication or model calls)
+        run: |
+          npm install --global --no-audit --no-fund @openai/codex@0.179.0
+          codex --version
+          codex exec --help
+          echo 'CODEX_CLI_BINARY_READY; MODEL_EXECUTION_NOT_TESTED'
