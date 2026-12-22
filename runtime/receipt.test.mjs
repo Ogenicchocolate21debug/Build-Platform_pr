@@ -26,3 +26,6 @@ test('seal copies input and hashes exact JSON bytes', () => {
   assert.equal(record.payload.value, 42);
   assert.equal(record.sha256, digest({ correlation_id: 'public-demo', value: 42 }));
 });
+test('reject JSON serialization to a non-object', () => {
+  assert.throws(() => seal({ toJSON: () => null }), /JSON object required/);
+});

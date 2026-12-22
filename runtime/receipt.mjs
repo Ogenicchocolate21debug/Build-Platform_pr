@@ -8,6 +8,7 @@ export function seal(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new TypeError('object payload required');
   // Snapshot the JSON data so later mutations cannot alter a sealed record.
   const copy = JSON.parse(JSON.stringify(payload));
+  if (!copy || typeof copy !== 'object' || Array.isArray(copy)) throw new TypeError('JSON object required');
   return { payload: copy, sha256: digest(copy) };
 }
 export function verify(record) {
